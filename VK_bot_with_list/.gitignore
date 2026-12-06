@@ -1,0 +1,27 @@
+# Секреты
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Виртуальные окружения
+.venv/
+venv/
+env/
+
+# Состояние Long Poll vkbottle
+.vkbottle/
+
+# IDE и ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
