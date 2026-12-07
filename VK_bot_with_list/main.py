@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import random
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
-from vkbottle import API, AiohttpClient, Bot, Keyboard
+from vkbottle import API, AiohttpClient, Bot, Keyboard, VKAPIError
 from vkbottle.bot import Message
 from vkbottle.dispatch.rules.base import PayloadRule, TextRule
 
@@ -75,7 +76,21 @@ async def _send(message: Message, text: str, keyboard: Keyboard) -> None:
         message.from_id,
         message.text,
     )
-    await message.answer(message=text, keyboard=keyboard.get_json())
+    try:
+        await message.ctx_api.messages.send(
+            peer_id=message.peer_id,
+            message=text,
+            keyboard=keyboard.get_json(),
+            random_id=random.randint(0, 2**31 - 1),
+        )
+    except VKAPIError as exc:
+        if exc.code == 912:
+            logger.error(
+                "VK отклонил сообщение с клавиатурой (912). Включите «Возможности ботов»: "
+                "Управление → Сообщения → Настройки для бота → Возможности ботов."
+            )
+            return
+        raise
 
 
 def _service_handler(service: Service):
